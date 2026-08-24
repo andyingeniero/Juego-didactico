@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Math Kids Adventure</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Arial',sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#4facfe,#00f2fe);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    padding:20px;
+}
+
+.container{
+    width:100%;
+    max-width:900px;
+}
+
+.header{
+    text-align:center;
+    background:white;
+    padding:20px;
+    border-radius:20px;
+    margin-bottom:20px;
+    box-shadow:0 5px 15px rgba(0,0,0,.2);
+}
+
+.header h1{
+    color:#1e88e5;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:15px;
+    margin-bottom:20px;
+}
+
+.card{
+    background:white;
+    padding:15px;
+    border-radius:15px;
+    text-align:center;
+    box-shadow:0 5px 15px rgba(0,0,0,.15);
+}
+
+.value{
+    font-size:28px;
+    font-weight:bold;
+    color:#28a745;
+}
+
+.game{
+    background:white;
+    padding:30px;
+    border-radius:20px;
+    text-align:center;
+    box-shadow:0 5px 15px rgba(0,0,0,.2);
+}
+
+#question{
+    font-size:50px;
+    font-weight:bold;
+    color:#ff5722;
+    margin:20px 0;
+}
+
+input{
+    width:250px;
+    padding:15px;
+    font-size:24px;
+    text-align:center;
+    border:3px solid #2196f3;
+    border-radius:15px;
+}
+
+button{
+    margin-top:20px;
+    padding:15px 35px;
+    border:none;
+    border-radius:15px;
+    background:#1e88e5;
+    color:white;
+    font-size:20px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#1565c0;
+}
+
+#message{
+    margin-top:20px;
+    font-size:22px;
+    font-weight:bold;
+}
+
+.progress{
+    margin-top:20px;
+}
+
+.bar{
+    width:100%;
+    height:25px;
+    background:#ddd;
+    border-radius:20px;
+    overflow:hidden;
+}
+
+.fill{
+    height:100%;
+    width:0%;
+    background:#4caf50;
+    transition:.4s;
+}
+
+.level-badge{
+    font-size:22px;
+    color:#ff9800;
+    font-weight:bold;
+    margin-top:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>🎓 Matemáticas Divertidas</h1>
+        <p>Aprende jugando como un campeón</p>
+    </div>
+
+    <div class="stats">
+        <div class="card">
+            🏆
+            <h3>Puntos</h3>
+            <div id="points" class="value">0</div>
+        </div>
+
+        <div class="card">
+            ⭐
+            <h3>Nivel</h3>
+            <div id="level" class="value">Fácil</div>
+        </div>
+
+        <div class="card">
+            🔥
+            <h3>Racha</h3>
+            <div id="streak" class="value">0</div>
+        </div>
+    </div>
+
+    <div class="game">
+
+        <div id="question"></div>
+
+        <input type="number" id="answer" placeholder="Respuesta">
+
+        <br>
+
+        <button onclick="checkAnswer()">
+            Comprobar ✅
+        </button>
+
+        <div id="message"></div>
+
+        <div class="progress">
+            <h3>Progreso al siguiente nivel</h3>
+
+            <br>
+
+            <div class="bar">
+                <div class="fill" id="progressBar"></div>
+            </div>
+        </div>
+
+        <div class="level-badge" id="nextObjective">
+            0 / 1000 puntos
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+let points = 0;
+let streak = 0;
+let currentAnswer = 0;
+
+const levels = [
+{
+    name:"Fácil",
+    min:1,
+    max:10,
+    ops:["+"]
+},
+{
+    name:"Intermedio",
+    min:1,
+    max:50,
+    ops:["+","-","*"]
+},
+{
+    name:"Difícil",
+    min:1,
+    max:100,
+    ops:["+","-","*","/"]
+}
+];
+
+let currentLevel = 0;
+
+function random(min,max){
+    return Math.floor(Math.random()*(max-min+1))+min;
+}
+
+function generateQuestion(){
+
+    const level = levels[currentLevel];
+
+    let a = random(level.min,level.max);
+    let b = random(level.min,level.max);
+
+    let op = level.ops[random(0,level.ops.length-1)];
+
+    switch(op){
+
+        case "+":
+            currentAnswer = a+b;
+        break;
+
+        case "-":
+            if(b>a){
+                [a,b]=[b,a];
+            }
+            currentAnswer = a-b;
+        break;
+
+        case "*":
+            currentAnswer = a*b;
+        break;
+
+        case "/":
+            currentAnswer = a;
+            a = a*b;
+        break;
+    }
+
+    document.getElementById("question").innerHTML =
+    `${a} ${op} ${b} = ?`;
+
+    document.getElementById("answer").value="";
+}
+
+function checkAnswer(){
+
+    let user =
+    parseInt(document.getElementById("answer").value);
+
+    if(user===currentAnswer){
+
+        points += 100;
+        streak++;
+
+        document.getElementById("message").style.color="green";
+        document.getElementById("message").innerHTML=
+        "🎉 ¡Excelente! Respuesta correcta";
+
+        updateGame();
+
+    }else{
+
+        streak=0;
+
+        document.getElementById("message").style.color="red";
+        document.getElementById("message").innerHTML=
+        `❌ Incorrecto. La respuesta era ${currentAnswer}`;
+
+    }
+
+    generateQuestion();
+}
+
+function updateGame(){
+
+    let newLevel = Math.floor(points/1000);
+
+    if(newLevel > currentLevel &&
+       currentLevel < levels.length-1){
+
+        currentLevel++;
+
+        alert(
+        "🚀 Felicitaciones, has avanzado al nivel " +
+        levels[currentLevel].name
+        );
+    }
+
+    document.getElementById("points").innerHTML=points;
+    document.getElementById("streak").innerHTML=streak;
+    document.getElementById("level").innerHTML=
+    levels[currentLevel].name;
+
+    let progress = (points%1000)/10;
+
+    if(currentLevel===levels.length-1 &&
+       points>=3000){
+
+        progress=100;
+
+        document.getElementById("message").style.color="blue";
+        document.getElementById("message").innerHTML=
+        "🏆 ¡Has completado todos los niveles!";
+    }
+
+    document.getElementById("progressBar").style.width=
+    progress+"%";
+
+    document.getElementById("nextObjective").innerHTML=
+    `${points} puntos`;
+}
+
+generateQuestion();
+
+</script>
+
+</body>
+</html>
